@@ -14,16 +14,17 @@ If you don’t already have Python installed, download it from [python.org](http
 
 ## Repository Structure
 
-   .
-├── assignment/
-│   └── problems/
-│       ├── problem_a_01.txt
-│       └── ...
-├── uw64eqyr-1/
-│   └── solutions/
-│       └── solution_a_01.txt
-├── Solution_a.py            ← main script
-└── README.md
+-    .
+- ├── assignment/
+- │   └── problems/
+- │       ├── problem_a_01.txt
+- │       └── ...
+- ├── uw64eqyr-1/
+- │   └── solutions/
+- │       └── solution_a_01.txt
+- ├── Solution_a.py            ← main script
+- └── README.md
+
 
 
 
