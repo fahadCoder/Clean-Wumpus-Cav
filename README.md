@@ -30,10 +30,11 @@ If you don’t already have Python installed, download it from [python.org](http
 
 ## Map & Command Reference
 
-X — wall 
-(space) — empty cell (must be visited)
-^, >, v, < start cell + facing direction
-Plan commands
-L — turn left 90°
-R — turn right 90°
-M — move one cell forward (if not a wall)
+- X — wall 
+- (space) — empty cell (must be visited)
+- ^, >, v, < start cell + facing direction
+- Plan commands
+- L — turn left 90°
+- R — turn right 90°
+- M — move one cell forward (if not a wall)
+
