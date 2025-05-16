@@ -9,7 +9,7 @@
 from pathlib import Path
 import copy
 
-problem_dir=Path(r'assignment/problems')
+problem_dir=Path(r'uw64eqyr-1/problems')
 solution_dir=Path(r'uw64eqyr-1/solutions')
 solution_dir.mkdir(parents=True,exist_ok=True)
 
@@ -96,4 +96,3 @@ for txt_file in sorted(problem_dir.glob('problem_a_*.txt')):
     solution_name=f"solution_a_{suffix}.txt"
     path=solution_dir/solution_name
     path.write_text(result,encoding='utf-8')
-    # break
