@@ -1,16 +1,9 @@
-# X mean wall
-# Empty space need to visit
-# S is starting point
-# face ^ up, >left,  v Down, < Right
-# P means portals
-# L rotate 90 degree to left
-# R rotate 90 degree to Right
-# M just move one square in face direction
+
 from pathlib import Path
 import copy
 
-problem_dir=Path(r'uw64eqyr-1/problems')
-solution_dir=Path(r'uw64eqyr-1/solutions')
+problem_dir=Path(r'example-problems')
+solution_dir=Path(r'solutions_a')
 solution_dir.mkdir(parents=True,exist_ok=True)
 
 for txt_file in sorted(problem_dir.glob('problem_a_*.txt')):
@@ -81,18 +74,14 @@ for txt_file in sorted(problem_dir.glob('problem_a_*.txt')):
     Remainig_Items=list(set(ActualTraverse)^set(Visited))
 
 
-    if not Remainig_Items:
-        result="Good Plan\n"
-    else:
-        result="Bad Plan\n"+"\n".join(str(x) for x in Remainig_Items)
-
    
-    # print("Actual Map: ",ActualTraverse)
-    # print("visited : ",Visited)
-    # print("Remaining Items : ",Remainig_Items)
 
+    if not Remainig_Items:
+        result = "GOOD PLAN\n"
+    else:
+        result = "BAD PLAN\n" + "\n".join(f"{j}, {i}" for i, j in Remainig_Items)
 
-    suffix=txt_file.stem.split('_')[-1]
-    solution_name=f"solution_a_{suffix}.txt"
-    path=solution_dir/solution_name
-    path.write_text(result,encoding='utf-8')
+    suffix = txt_file.stem.split('_')[-1]
+    solution_name = f"solution_a_{suffix}.txt"
+    path = solution_dir / solution_name
+    path.write_text(result, encoding='utf-8')
