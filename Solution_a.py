@@ -2,7 +2,7 @@
 from pathlib import Path
 import copy
 
-problem_dir=Path(r'example-problems')
+problem_dir=Path(r'problems')
 solution_dir=Path(r'solutions_a')
 solution_dir.mkdir(parents=True,exist_ok=True)
 
