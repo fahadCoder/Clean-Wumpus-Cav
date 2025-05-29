@@ -42,7 +42,7 @@ def traverse_map(
     return visited
 
 
-problem_dir=Path(r'example-problems')
+problem_dir=Path(r'problems')
 solution_dir=Path(r'Mysolutions')
 solution_dir.mkdir(parents=True,exist_ok=True)
 
