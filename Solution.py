@@ -1,7 +1,5 @@
 
 from pathlib import Path
-import copy
-import itertools
 from typing import List, Tuple, Any, Dict, Sequence, Set
 
 
@@ -40,6 +38,28 @@ def traverse_map(
         # print("visited return are :",visited)
 
     return visited
+
+def write_plan_result(
+    remaining_items: List[Tuple[int, int]],
+    txt_file: Path,
+    solution_dir: Path
+) -> None:
+    
+    if not Remainig_Items:
+            result = "GOOD PLAN\n"
+    else:
+            result = "BAD PLAN\n" + "\n".join(f"{j}, {i}" for i, j in remaining_items)
+
+        
+    parts = txt_file.stem.split('_')
+    _, file_type, suffix = parts
+
+    # now file_type is "a" or "b"
+    solution_name = f"solution_{file_type}_{suffix}.txt"
+    path = solution_dir / solution_name
+    path.write_text(result, encoding='utf-8')
+    
+
 
 
 problem_dir=Path(r'problems')
@@ -126,26 +146,18 @@ for txt_file in sorted(problem_dir.glob('problem_[abc]_*.txt')):
             RIGHT_TURN
         )
             Remainig_Items=list(set(ActualTraverse)^set(Visited))
-            print("COunter : ",counter)
-            print("REmaining items ",Remainig_Items)
+            # print("COunter : ",counter)
+            # print("REmaining items ",Remainig_Items)
             if not Remainig_Items:
                 counter+=1
                 
             else:
-                # hold_Remaining_all.append(Remainig_Items)
                 hold_Remaining_all = list(dict.fromkeys(hold_Remaining_all + Remainig_Items))
 
-                 
-                #  result = "BAD PLAN\n" + "\n".join(f"{j}, {i}" for i, j in Remainig_Items)
-                #  parts = txt_file.stem.split('_')
-                #  _, file_type, suffix = parts
-
-                #  # now file_type is "a" or "b"
-                #  solution_name = f"solution_{file_type}_{suffix}.txt"
-                #  path = solution_dir / solution_name
-                #  path.write_text(result, encoding='utf-8')
+                
                 
         if counter==4:
+            print("COunter : ",counter)
             result = "GOOD PLAN\n"
             parts = txt_file.stem.split('_')
             _, file_type, suffix = parts
@@ -187,16 +199,19 @@ for txt_file in sorted(problem_dir.glob('problem_[abc]_*.txt')):
         Remainig_Items=list(set(ActualTraverse)^set(Visited))
 
 
-        if not Remainig_Items:
-            result = "GOOD PLAN\n"
-        else:
-            result = "BAD PLAN\n" + "\n".join(f"{j}, {i}" for i, j in Remainig_Items)
+        write_plan_result(Remainig_Items, txt_file, solution_dir)
+
+
+        # if not Remainig_Items:
+        #     result = "GOOD PLAN\n"
+        # else:
+        #     result = "BAD PLAN\n" + "\n".join(f"{j}, {i}" for i, j in Remainig_Items)
 
         
-        parts = txt_file.stem.split('_')
-        _, file_type, suffix = parts
+        # parts = txt_file.stem.split('_')
+        # _, file_type, suffix = parts
 
-        # now file_type is "a" or "b"
-        solution_name = f"solution_{file_type}_{suffix}.txt"
-        path = solution_dir / solution_name
-        path.write_text(result, encoding='utf-8')
+        # # now file_type is "a" or "b"
+        # solution_name = f"solution_{file_type}_{suffix}.txt"
+        # path = solution_dir / solution_name
+        # path.write_text(result, encoding='utf-8')
