@@ -1,17 +1,57 @@
 
 from pathlib import Path
 import copy
+import itertools
+from typing import List, Tuple, Any, Dict, Sequence, Set
 
-problem_dir=Path(r'problems')
+
+def traverse_map(
+    instructions: str,
+    start_pos: Tuple[int, int],
+    start_dir: Any,
+    actual_traverse: Set[Tuple[int, int]],
+    ports: Sequence[Tuple[int, int]],
+    mover: Dict[Any, Tuple[int, int]],
+    left_turn: Dict[Any, Any],
+    right_turn: Dict[Any, Any],
+) -> List[Tuple[int, int]]:
+    
+    row, col = start_pos
+    direction = start_dir
+    visited: List[Tuple[int, int]] = []
+    visited.append(start_pos)
+
+    for ch in instructions:
+        if ch == 'L':
+            direction = left_turn[direction]
+        elif ch == 'R':
+            direction = right_turn[direction]
+        elif ch == 'M':
+            dr, dc = mover[direction]
+            new_pos = (row + dr, col + dc)
+
+            if new_pos in actual_traverse:
+                row, col = new_pos
+                visited.append(new_pos)
+            elif new_pos in ports:
+                idx = ports.index(new_pos)
+                row, col = ports[1 - idx]
+
+        # print("visited return are :",visited)
+
+    return visited
+
+
+problem_dir=Path(r'example-problems')
 solution_dir=Path(r'Mysolutions')
 solution_dir.mkdir(parents=True,exist_ok=True)
 
-for txt_file in sorted(problem_dir.glob('problem_[ab]_*.txt')):
+for txt_file in sorted(problem_dir.glob('problem_[abc]_*.txt')):
 
     with txt_file.open('r',encoding='utf-8') as f:
         lines=f.readlines()
 
-    # print(txt_file.name)
+    print(txt_file.name)
     lines=[line.rstrip('\n') for line in lines]
 
     CleanMap=lines[1:]
@@ -35,6 +75,9 @@ for txt_file in sorted(problem_dir.glob('problem_[ab]_*.txt')):
                 if ch in ('>','<','v','V','^'):
                     STartingDirection=ch
                     # print("starting direction: ",STartingDirection)
+                # elif(ch=="S"):
+                #     # write later
+
 
             elif(ch=="P"):
                 Ports.append((i,j))
@@ -51,85 +94,109 @@ for txt_file in sorted(problem_dir.glob('problem_[ab]_*.txt')):
         '<':(0,-1),
         '>':(0,1),
     }
-    MapCopy=copy.deepcopy(ActualTraverse)
-    row,col=StartingPossition
+    directions = ['<', '>', '^', 'v']
+    # MapCopy=copy.deepcopy(ActualTraverse)
+    # row,col=StartingPossition
     NewPossition=None
     current_position=StartingPossition
     map=Plan[0]
     Visited=[]
-    Visited.append(current_position)
+    # Visited.append(current_position)
     # print("Map Plan is: ",map)
     # print("Initial Possition: ",StartingPossition)
     # print("\n ******* MAP starting******* \n")
-    for i,ch in enumerate(map):
-        if(ch=='L'):
-            # print("\nENter in L :")
-            # print("Direction Before Chnage ",STartingDirection)
-            STartingDirection = LEFT_TURN[STartingDirection]
-            # print("Direction After Chnage ",STartingDirection)
-            # print("possition : ",NewPossition)
-            R=C=None
 
-        elif(ch=='R'):
-            # print("\nEnter in R")
-            # print("Direction Before Chnage ",STartingDirection)
-            STartingDirection = RIGHT_TURN[STartingDirection]
-            # print("Direction After Chnage ",STartingDirection)
-            # print("possition : ",NewPossition)
-            R=C=None
-        elif(ch=='M'):
-            # print("\nEnter in M")
-            # print("Direction ",STartingDirection)
-            R,C=Mover[STartingDirection]
-            # print("R",R)
-            # print("C",C)
-            # print("Before Update ",NewPossition)
-            NewPossition=(row+R,col+C)
-            if( NewPossition in ActualTraverse):
-                row,col=NewPossition
-                # print("row col ",row,col)
-                StartingPossition=NewPossition
-                Visited.append(NewPossition)
-                # print("Possition ",NewPossition)
-
-            elif(NewPossition in Ports):
+    # if STartingDirection is empty
+    all_cases=[]
+    if not STartingDirection:
+        counter=0
+        hold_Remaining_all=[]
+        for i in range(len(directions)):
+            
+            dir=directions[i]
+            # print("dir is ",dir)
+            Visited=traverse_map(
+            map,
+            StartingPossition,
+            dir,
+            ActualTraverse,
+            Ports,
+            Mover,
+            LEFT_TURN,
+            RIGHT_TURN
+        )
+            Remainig_Items=list(set(ActualTraverse)^set(Visited))
+            print("COunter : ",counter)
+            print("REmaining items ",Remainig_Items)
+            if not Remainig_Items:
+                counter+=1
                 
-                i=Ports.index(NewPossition)
-                # print("Enter in ports")
-                # print("port index : ",i)
-                # print("port is on :",NewPossition)
-                NewPossition=Ports[1-i]
-                row,col=NewPossition
-                # print("check port value : ",Ports[1-i])
-                # print("New posssiton using ports : ",NewPossition)
-                # print("\ntotal Ports : ",Ports)
-                # print("Actual Traverse :",ActualTraverse)
-                # print("visited",Visited)
-                # print("remaining visit",list(set(ActualTraverse)^set(Visited)))
+            else:
+                # hold_Remaining_all.append(Remainig_Items)
+                hold_Remaining_all = list(dict.fromkeys(hold_Remaining_all + Remainig_Items))
+
+                 
+                #  result = "BAD PLAN\n" + "\n".join(f"{j}, {i}" for i, j in Remainig_Items)
+                #  parts = txt_file.stem.split('_')
+                #  _, file_type, suffix = parts
+
+                #  # now file_type is "a" or "b"
+                #  solution_name = f"solution_{file_type}_{suffix}.txt"
+                #  path = solution_dir / solution_name
+                #  path.write_text(result, encoding='utf-8')
+                
+        if counter==4:
+            result = "GOOD PLAN\n"
+            parts = txt_file.stem.split('_')
+            _, file_type, suffix = parts
+
+            # now file_type is "a" or "b"
+            solution_name = f"solution_{file_type}_{suffix}.txt"
+            path = solution_dir / solution_name
+            path.write_text(result, encoding='utf-8')
+
+        else:
+
+            result = "BAD PLAN\n" + "\n".join(f"{j}, {i}" for i, j in hold_Remaining_all)
+            parts = txt_file.stem.split('_')
+            _, file_type, suffix = parts
+
+            # now file_type is "a" or "b"
+            solution_name = f"solution_{file_type}_{suffix}.txt"
+            path = solution_dir / solution_name
+            path.write_text(result, encoding='utf-8')
 
 
-            R=C=None
 
 
-    Remainig_Items=list(set(ActualTraverse)^set(Visited))
+            
 
 
-   
-
-    if not Remainig_Items:
-        result = "GOOD PLAN\n"
     else:
-        result = "BAD PLAN\n" + "\n".join(f"{j}, {i}" for i, j in Remainig_Items)
+        Visited=traverse_map(
+            map,
+            StartingPossition,
+            STartingDirection,
+            ActualTraverse,
+            Ports,
+            Mover,
+            LEFT_TURN,
+            RIGHT_TURN
+        )
 
-    # suffix = txt_file.stem.split('_')[-1]
-    # solution_name = f"solution_b_{suffix}.txt"
-    # path = solution_dir / solution_name
-    # path.write_text(result, encoding='utf-8')
-      # split the stem into ["problem", "a", "01"]
-    parts = txt_file.stem.split('_')
-    _, file_type, suffix = parts
+        Remainig_Items=list(set(ActualTraverse)^set(Visited))
 
-    # now file_type is "a" or "b"
-    solution_name = f"solution_{file_type}_{suffix}.txt"
-    path = solution_dir / solution_name
-    path.write_text(result, encoding='utf-8')
+
+        if not Remainig_Items:
+            result = "GOOD PLAN\n"
+        else:
+            result = "BAD PLAN\n" + "\n".join(f"{j}, {i}" for i, j in Remainig_Items)
+
+        
+        parts = txt_file.stem.split('_')
+        _, file_type, suffix = parts
+
+        # now file_type is "a" or "b"
+        solution_name = f"solution_{file_type}_{suffix}.txt"
+        path = solution_dir / solution_name
+        path.write_text(result, encoding='utf-8')
