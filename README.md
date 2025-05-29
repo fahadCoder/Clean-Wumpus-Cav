@@ -26,7 +26,7 @@ If you don’t already have Python installed, download it from [python.org](http
 - ├── verify.py
 - └── README.md
 
-## Problem File Format (`problem_a_*.txt`)
+## Problem File Format (`problem_[abcdef]_*.txt`)
  Each problem file must have:
  1. **First line**: a sequence of instructions, each of:
    - `L` (turn left 90°)  
@@ -35,7 +35,9 @@ If you don’t already have Python installed, download it from [python.org](http
 
  2. **Remaining lines**: the map grid. 
 
-   ## How It Works
+
+
+ ## How It Works
 1. Read all `problem_a_*.txt` files from `problems/`, in sorted order.  
 2. **Parse** each file:
    - Drop first line.
@@ -45,6 +47,7 @@ If you don’t already have Python installed, download it from [python.org](http
 3. **Scan** the grid to collect:
    - `ActualTraverse`: all coordinates of empty cells (spaces) and the start cell.
    - `StartingPosition` and `StartingDirection` (from `S` or a directional symbol).
+   - `Ports`: all index with `P` will be save in it
 4. **Simulate** the plan:
    - Maintain a current direction (`^`, `>`, `v`, `<`).
    - On `L` or `R`, rotate using lookup tables.
@@ -69,13 +72,13 @@ If you don’t already have Python installed, download it from [python.org](http
 ## Running the Code
  To execute the script, open a terminal in the project root directory and run:
  ```bash
- python solution_a.py
+ python Solution.py
  ```
- This will process all `problem_a_*.txt` files in the `problems/` folder and output solutions in `solutions_a/`.--
+ This will process all `problem_[ab]_*.txt` files in the `problems/` folder and output solution in `Mysolutions/`.--
 
  ## Verify the Code on example problems
  To verify the script, open a terminal in the project root directory and run:
  ```bash
- python verify.py solution_a
+ python verify.py Mysolutions
  ```
- This will check all `example solution` files in the `solution_a/` folder and print the points.
+ This will check all `example solution` files in the `Mysolutions/` folder and print the points.
