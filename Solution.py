@@ -1,6 +1,7 @@
 
 from pathlib import Path
 from typing import List, Tuple,Union,Optional, Any, Dict, Sequence, Set
+from collections import deque
 
 
 RIGHT_TURN = {'^': '>', '>': 'v', 'v': '<', '<': '^'}
@@ -20,8 +21,8 @@ directions = ['<', '>', '^', 'v']
 
 def traverse_map(
     instructions: str,
-    start_pos: Tuple[int, int],
-    start_dir: Any,
+    StartingPossition: Tuple[int, int],
+    StartingDirection: Any,
     actual_traverse: Set[Tuple[int, int]],
     ports: Sequence[Tuple[int, int]],
     mover: Dict[Any, Tuple[int, int]],
@@ -29,10 +30,10 @@ def traverse_map(
     right_turn: Dict[Any, Any],
 ) -> List[Tuple[int, int]]:
     
-    row, col = start_pos
-    direction = start_dir
+    row, col = StartingPossition
+    direction = StartingDirection
     visited: List[Tuple[int, int]] = []
-    visited.append(start_pos)
+    visited.append(StartingPossition)
 
     for ch in instructions:
         if ch == 'L':
@@ -135,6 +136,85 @@ def Parse_map(
 
     return actual_traverse, starting_position, starting_direction, ports
 
+State = Tuple[int,int,str]  # (row, col, facing)
+
+
+def bfs_to_nearest(
+    free_cells: Set[Tuple[int,int]],
+    start: State,
+    targets: Set[Tuple[int,int]]
+) -> Tuple[str, State]:
+    """
+    BFS in (r,c,dir) space until we hit any (r,c) in targets.
+    Returns (instr_seq, final_state).
+    """
+    R = C = None  # grid bounds aren't needed if we check free_cells membership
+    seen = {start}
+    q = deque([(start, "")])
+
+    while q:
+        (r, c, face), path = q.popleft()
+        if (r, c) in targets:
+            return path, (r, c, face)
+
+        # move forward if that cell is free
+        dr, dc = Mover[face]
+        nxt = (r+dr, c+dc, face)
+        if (nxt[0], nxt[1]) in free_cells and nxt not in seen:
+            seen.add(nxt)
+            q.append((nxt, path + "M"))
+
+        # turn left
+        lf = (r, c, LEFT_TURN[face])
+        if lf not in seen:
+            seen.add(lf)
+            q.append((lf, path + "L"))
+
+        # turn right
+        rf = (r, c, RIGHT_TURN[face])
+        if rf not in seen:
+            seen.add(rf)
+            q.append((rf, path + "R"))
+
+    raise RuntimeError("Some targets are unreachable")
+
+def compute_traversal_plan(
+    actual_traverse: List[Tuple[int,int]],
+    StartingPossition: Tuple[int,int],
+    StartingDirection: str
+) -> str:
+    """
+    Returns a sequence of L/R/M that visits every
+    coord in actual_traverse starting from (StartingPossition, StartingDirection).
+    """
+    free: Set[Tuple[int,int]] = set(actual_traverse)
+    cur_state: State = (StartingPossition[0], StartingPossition[1], StartingDirection)
+    visited: Set[Tuple[int,int]] = { (StartingPossition[0], StartingPossition[1]) }
+    plan_parts: List[str] = []
+
+    # keep going until we've covered all free cells
+    while visited != free:
+        # find unvisited cells
+        targets = free - visited
+        seq, new_state = bfs_to_nearest(free, cur_state, targets)
+        plan_parts.append(seq)
+
+        # simulate that seq to mark all stepped‐on cells
+        r, c, face = cur_state
+        for cmd in seq:
+            if cmd == "M":
+                dr, dc = Mover[face]
+                r, c = r+dr, c+dc
+                visited.add((r, c))
+            elif cmd == "L":
+                face = LEFT_TURN[face]
+            else:  # "R"
+                face = RIGHT_TURN[face]
+
+        cur_state = (r, c, face)
+
+    return "".join(plan_parts)
+
 # ****************Functions End****************************
 
 problem_dir=Path(r'problems')
@@ -224,7 +304,21 @@ for txt_file in sorted(problem_dir.glob('problem_[abcd]_*.txt')):
 
         
     else:
-        print("find plan")
+        # print("find plan",CleanMap)
+        ActualTraverse,StartingPossition,STartingDirection,Ports=Parse_map(CleanMap)
+
+        plan = compute_traversal_plan(ActualTraverse, StartingPossition, STartingDirection)
+        # print("Plan ",plan)
+        parts = txt_file.stem.split('_')
+        _, file_type, suffix = parts
+
+        # now file_type is "a" or "b"
+        solution_name = f"solution_{file_type}_{suffix}.txt"
+        path = solution_dir / solution_name
+        path.write_text(plan, encoding='utf-8')
+
+        
+
     
     
     
