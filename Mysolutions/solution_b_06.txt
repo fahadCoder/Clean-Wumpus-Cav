@@ -1,2 +1,1 @@
-BAD PLAN
-13, 3
+GOOD PLAN

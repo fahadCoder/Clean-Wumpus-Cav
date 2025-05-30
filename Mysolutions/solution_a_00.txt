@@ -1,1 +1,4 @@
-GOOD PLAN
+BAD PLAN
+10, 9
+11, 10
+11, 9
