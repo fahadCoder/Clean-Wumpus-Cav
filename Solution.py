@@ -238,7 +238,7 @@ def compute_traversal_plan(
 
 # ****************Functions End****************************
 
-problem_dir=Path(r'example-problems')
+problem_dir=Path(r'problems')
 solution_dir=Path(r'Mysolutions')
 solution_dir.mkdir(parents=True,exist_ok=True)
 
@@ -339,7 +339,3 @@ for txt_file in sorted(problem_dir.glob('problem_[abcde]_*.txt')):
         path.write_text(plan, encoding='utf-8')
 
         
-
-    
-    
-    
