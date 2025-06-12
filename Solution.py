@@ -138,17 +138,17 @@ def Parse_map(
 
 State = Tuple[int,int,str]  # (row, col, facing)
 
-
 def bfs_to_nearest(
     free_cells: Set[Tuple[int,int]],
+    portal_map: Dict[Tuple[int,int],Tuple[int,int]],
     start: State,
     targets: Set[Tuple[int,int]]
 ) -> Tuple[str, State]:
     """
-    BFS in (r,c,dir) space until we hit any (r,c) in targets.
-    Returns (instr_seq, final_state).
+    BFS in (row, col, facing) space to the nearest target cell.
+    Moves: 'M' = step forward, 'L' = turn left, 'R' = turn right.
+    If stepping onto a portal cell, you immediately teleport via portal_map.
     """
-    R = C = None  # grid bounds aren't needed if we check free_cells membership
     seen = {start}
     q = deque([(start, "")])
 
@@ -157,71 +157,92 @@ def bfs_to_nearest(
         if (r, c) in targets:
             return path, (r, c, face)
 
-        # move forward if that cell is free
+        # Move forward
         dr, dc = Mover[face]
-        nxt = (r+dr, c+dc, face)
-        if (nxt[0], nxt[1]) in free_cells and nxt not in seen:
-            seen.add(nxt)
-            q.append((nxt, path + "M"))
+        nr, nc = r + dr, c + dc
+        if (nr, nc) in free_cells:
+            # optional teleport
+            nr, nc = portal_map.get((nr, nc), (nr, nc))
+            nxt = (nr, nc, face)
+            if nxt not in seen:
+                seen.add(nxt)
+                q.append((nxt, path + "M"))
 
-        # turn left
+        # Turn left
         lf = (r, c, LEFT_TURN[face])
         if lf not in seen:
             seen.add(lf)
             q.append((lf, path + "L"))
 
-        # turn right
+        # Turn right
         rf = (r, c, RIGHT_TURN[face])
         if rf not in seen:
             seen.add(rf)
             q.append((rf, path + "R"))
 
-    raise RuntimeError("Some targets are unreachable")
+    raise RuntimeError("No reachable target found")
+
 
 def compute_traversal_plan(
     actual_traverse: List[Tuple[int,int]],
-    StartingPossition: Tuple[int,int],
-    StartingDirection: str
+    start_pos: Tuple[int,int],
+    start_dir: str,
+    portals: Optional[List[Tuple[int,int]]] = None
 ) -> str:
-    """
-    Returns a sequence of L/R/M that visits every
-    coord in actual_traverse starting from (StartingPossition, StartingDirection).
-    """
+ 
     free: Set[Tuple[int,int]] = set(actual_traverse)
-    cur_state: State = (StartingPossition[0], StartingPossition[1], StartingDirection)
-    visited: Set[Tuple[int,int]] = { (StartingPossition[0], StartingPossition[1]) }
+    portals = portals or []
+    if portals:
+        free |= set(portals)
+
+    portal_map: Dict[Tuple[int,int],Tuple[int,int]] = {}
+    if len(portals) == 2:
+        a, b = portals
+        portal_map[a] = b
+        portal_map[b] = a
+
+    # initial state
+    r0, c0 = start_pos
+    cur_state: State = (r0, c0, start_dir)
+    visited: Set[Tuple[int,int]] = {(r0, c0)}
     plan_parts: List[str] = []
 
-    # keep going until we've covered all free cells
     while visited != free:
-        # find unvisited cells
         targets = free - visited
-        seq, new_state = bfs_to_nearest(free, cur_state, targets)
+        try:
+            seq, new_state = bfs_to_nearest(free, portal_map, cur_state, targets)
+        except RuntimeError:
+            print("Unreachable targets:", targets)
+            raise
+
         plan_parts.append(seq)
 
-        # simulate that seq to mark all stepped‐on cells
+        # replay the sequence to mark visited
         r, c, face = cur_state
         for cmd in seq:
             if cmd == "M":
                 dr, dc = Mover[face]
-                r, c = r+dr, c+dc
+                r, c = r + dr, c + dc
+                r, c = portal_map.get((r, c), (r, c))
                 visited.add((r, c))
             elif cmd == "L":
                 face = LEFT_TURN[face]
-            else:  # "R"
+            else:  # cmd == "R"
                 face = RIGHT_TURN[face]
 
         cur_state = (r, c, face)
 
     return "".join(plan_parts)
 
+
+
 # ****************Functions End****************************
 
-problem_dir=Path(r'problems')
+problem_dir=Path(r'example-problems')
 solution_dir=Path(r'Mysolutions')
 solution_dir.mkdir(parents=True,exist_ok=True)
 
-for txt_file in sorted(problem_dir.glob('problem_[abcd]_*.txt')):
+for txt_file in sorted(problem_dir.glob('problem_[abcde]_*.txt')):
 
     with txt_file.open('r',encoding='utf-8') as f:
         lines=f.readlines()
@@ -300,14 +321,14 @@ for txt_file in sorted(problem_dir.glob('problem_[abcd]_*.txt')):
 
             else:
                 write_solution(txt_file,solution_dir)
+# **********************DEF Solution****************************************
 
-
-        
+    #    check plan  solution
     else:
         # print("find plan",CleanMap)
         ActualTraverse,StartingPossition,STartingDirection,Ports=Parse_map(CleanMap)
 
-        plan = compute_traversal_plan(ActualTraverse, StartingPossition, STartingDirection)
+        plan = compute_traversal_plan(ActualTraverse, StartingPossition, STartingDirection,Ports)
         # print("Plan ",plan)
         parts = txt_file.stem.split('_')
         _, file_type, suffix = parts
