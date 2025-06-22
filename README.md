@@ -23,12 +23,12 @@ This program solves the problems of checking the validity of a path to clean wum
 -    .
 - ├── uw64eqyr-1/
 - │   └── Mysolutions/
-- │       └── solution_a_01.txt
+- │         └── solution_a_01.txt
 - │   └── problems/
 - │       └── problem_a_01.txt
 - │   └── example-problems/
 - │       └── problem_a_01.txt
-  │   └── Solution.py              ← main script
+  │   └── Solution.py  
   │   └── Verify.py
 - │   └── README.md
 
@@ -72,7 +72,7 @@ Among the 120 problems from the `example-problems\*.txt` the solution files gene
 - M — move one cell forward (if not a wall)
 
 ## Usage:
-In order to run the program, you need to install numpy using `pip install numpy` and then run the main script using `python main.py` 
+In order to run the program, you need to install numpy using `pip install numpy` and then run the main script using `python Solution.py` 
 The path to problems folder should be provided and the folder should be present at the specified address. 
 
 
