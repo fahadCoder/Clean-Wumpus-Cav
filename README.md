@@ -1,65 +1,67 @@
-# Wumpus-Cave Path Evaluator
-This small Python utility reads “problem” files that describe a grid map and a movement plan, checks whether the plan visits all empty spaces, and writes out a “Good Plan” or “Bad Plan” solution file for each input.
+Assignment 1.0: Clean the Wumpus Cave
+================
+
+## Table of Contents
+
+- [Overview](#overview)
+- [RepositoryStructure](#RepositoryStructure)
+- [Approach](#approach)
+- [Results](#results)
+- [Map&Command Reference](#Map&CommandReference)
+- [Usage](#usage) 
+- [Running_the_Code](#Running_the_Code)
+- [Dependencies](#Dependencies) 
 
 
 
-## 📋 Dependencies
 
-- **Python**: 3.8 or higher  
-- **Standard library only** (no external packages required)
-
-If you don’t already have Python installed, download it from [python.org](https://www.python.org/downloads/) or use your platform’s package manager (e.g. `apt install python3`, `brew install python`).
-
-
+## Overview: 
+This program solves the problems of checking the validity of a path to clean wumpus cave and also to find the plan to clean the wumpus cave.
 
 ## Repository Structure
 
 -    .
 - ├── uw64eqyr-1/
-- │   └── solutions/
+- │   └── Mysolutions/
 - │       └── solution_a_01.txt
 - │   └── problems/
 - │       └── problem_a_01.txt
 - │   └── example-problems/
 - │       └── problem_a_01.txt
-- ├── Solution_a.py            ← main script
-- ├── verify.py
-- └── README.md
-
-## Problem File Format (`problem_[abcdef]_*.txt`)
- Each problem file must have:
- 1. **First line**: a sequence of instructions, each of:
-   - `L` (turn left 90°)  
-   - `R` (turn right 90°)  
-   - `M` (move forward one cell)  
-
- 2. **Remaining lines**: the map grid. 
+  │   └── Solution.py              ← main script
+  │   └── Verify.py
+- │   └── README.md
 
 
+## Approach: 
+The solution to the problems consist of One files, `Solution.py`. There are 6 problem cases:
 
- ## How It Works
-1. Read all `problem_a_*.txt` files from `problems/`, in sorted order.  
-2. **Parse** each file:
-   - Drop first line.
-   - Strip newlines.
-   - Split off the first line as the **plan** (list of `L`, `R`, `M`).
-   - Read the rest as the **grid**.
-3. **Scan** the grid to collect:
-   - `ActualTraverse`: all coordinates of empty cells (spaces) and the start cell.
-   - `StartingPosition` and `StartingDirection` (from `S` or a directional symbol).
-   - `Ports`: all index with `P` will be save in it
-4. **Simulate** the plan:
-   - Maintain a current direction (`^`, `>`, `v`, `<`).
-   - On `L` or `R`, rotate using lookup tables.
-   - On `M`, compute the next cell and, if it’s in `ActualTraverse`, move there and record it in `Visited`.
- 5. **Compare** `Visited` vs. `ActualTraverse`:
-   - If they match exactly, the plan is **GOOD**.
-   - Otherwise, it’s **BAD** and the script lists each missed coordinate as `column, row`.
- 6. **Write** the result to `solutions_a/solution_a_<n>.txt`
+1- Problems where starting point, direction and plan is given. we just need to traverse that plan to the empty spaces.
+
+2- Problems where starting point, direction, portals and plan is given. we just need to traverse that plan to the empty spaces and manage the portals.
+
+3- Problems where starting direction is not given  but we have starting point,portals and plan. we just need to traverse that plan to the empty spaces and manage the portals.
+
+4- Problems where starting point, direction is given. we just need to find an optimal plan.
+
+5- Problems where starting point, direction and portals is given. we just need to find an optimal plan and also manage the portals.
+
+6- Problems where starting point, direction and portals are given. we just need to find an optimal plan that will work for all starting directions and also manage the portals.
+
+In Problems 1, 2, and 3, the given plan is executed by traversing only the empty spaces. The algorithm ensures that if the next position is not empty, the movement does not proceed in that direction. Additionally, portal handling is implemented—if the traversal reaches a portal, it automatically teleports to the corresponding paired portal and continues from there. In cases where the initial direction is not specified, the solution intelligently determines the optimal starting direction to ensure that all empty spaces are cleaned.
+
+In Problems 4 and 5 no predefined plan is provided. Therefore, I used Breadth-First Search (BFS) as it guarantees finding the shortest path to the nearest target while considering both movement and orientation. BFS explores all possible actions level by level, making it well-suited for navigating complex spaces with portals and directional constraints. Portal handling is also fully integrated into this approach.
+
+In the final six parts, where we are required to find an optimal plan that works for all starting directions, I adopted the following strategy:
+First, I generated a plan for a single starting direction. Then, I simulated that same plan for the other directions and identified any unvisited elements. I continued by modifying and extending the original plan to ensure those remaining elements were also covered. This process was repeated for all starting directions, resulting in a highly effective and comprehensive solution. 
 
 
 
-## Map & Command Reference
+## Results: 
+Among the 120 problems from the `example-problems\*.txt` the solution files generated by the code provided all correct solutions. The solutions were verified using `verify.py` and Total Points given by `verify.py` are 80 which are maximum possible points.  
+
+
+## Map&CommandReference
 
 - X — wall 
 - (space) — empty cell (must be visited)
@@ -69,16 +71,31 @@ If you don’t already have Python installed, download it from [python.org](http
 - R — turn right 90°
 - M — move one cell forward (if not a wall)
 
-## Running the Code
+## Usage:
+In order to run the program, you need to install numpy using `pip install numpy` and then run the main script using `python main.py` 
+The path to problems folder should be provided and the folder should be present at the specified address. 
+
+
+## Running_the_Code
  To execute the script, open a terminal in the project root directory and run:
  ```bash
  python Solution.py
  ```
- This will process all `problem_[ab]_*.txt` files in the `problems/` folder and output solution in `Mysolutions/`.--
+ This will process all `problem_[abcdef]_*.txt` files in the `problems/` folder and will write the output solution in `Mysolutions/`.--
 
- ## Verify the Code on example problems
- To verify the script, open a terminal in the project root directory and run:
- ```bash
- python verify.py Mysolutions
- ```
- This will check all `example solution` files in the `Mysolutions/` folder and print the points.
+
+#### `verify.py`
+You can use `verify.py` to check your solutions for the example problems.
+It will send them to a server and print out some feedback.
+It requires the `requests` package (`python3 -m pip install requests`).
+Then you can run the script with:
+```
+python3 verify.py path/to/your/solutions
+
+```
+## Dependencies
+
+- **Python**: 3.8 or higher  
+- **Standard library only** (no external packages required)
+
+If you don’t already have Python installed, download it from [python.org](https://www.python.org/downloads/) or use your platform’s package manager (e.g. `apt install python3`, `brew install python`).
